@@ -95,6 +95,8 @@ RunProcess() {
         }
 
         idKey := NormalizeId(currentId)
+        if (!LogResult("ID-COPIADO", "", currentId, "Comprobando el CSV"))
+            logWriteFailed := true
         if (previousIdKey = idKey)
             unchangedIdCount += 1
         else
@@ -355,7 +357,7 @@ NormalizeId(id) {
 
 BuildKmlName(lineValue) {
     lineValue := Trim(lineValue)
-    if (InStr(lineValue, ".kml", false))
+    if (RegExMatch(lineValue, "i)\.kml$"))
         return lineValue
     return "MP " lineValue ".kml"
 }
