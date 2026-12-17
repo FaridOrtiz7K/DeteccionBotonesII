@@ -384,8 +384,8 @@ ExecuteMove(kmlPath) {
     Click(1411, 840) ; Enfoca el campo Nombre del selector de archivos.
     Sleep(3000)
 
-    Send("^a")
-    Sleep(200)
+    Send("^a") ; Reemplaza cualquier nombre anterior que quede en el campo.
+    Sleep(300)
     SendText(kmlName) ; Escribe solo el nombre del KML en la carpeta Documentos.
     Sleep(3000)
     Send("{Enter}")
