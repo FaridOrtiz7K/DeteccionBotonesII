@@ -47,7 +47,7 @@ RunProcess() {
         return
     }
 
-    SplitPath(FilePath, , &kmlFolder)
+    kmlFolder := A_MyDocuments
     csvData := LoadCsvEntries(csvContent)
     csvEntries := csvData["Entries"]
     invalidRowCount := csvData["InvalidRows"]
@@ -62,6 +62,9 @@ RunProcess() {
 
     handledIds := Map()
     seenScreenIds := Map()
+    repeatedMapCount := 0
+    unchangedIdCount := 0
+    previousIdKey := ""
     unmatchedMapCount := 0
     moveZeroCount := 0
     missingKmlCount := 0
@@ -75,7 +78,7 @@ RunProcess() {
     Click(319, 257) ; Selecciona el poste inicial antes de leer su ID.
     Sleep(800)
 
-    while (handledIds.Count < csvEntries.Count) {
+    while (!Cancelled) {
         while (Paused && !Cancelled)
             Sleep(100)
         if (Cancelled) {
@@ -92,11 +95,29 @@ RunProcess() {
         }
 
         idKey := StrUpper(currentId)
-        if (seenScreenIds.Has(idKey)) {
-            stopReason := "La selección repitió el ID " currentId "; se detuvo para evitar un ciclo."
+        if (previousIdKey = idKey)
+            unchangedIdCount += 1
+        else
+            unchangedIdCount := 0
+        previousIdKey := idKey
+
+        if (unchangedIdCount >= 2) {
+            stopReason := "La selección no cambió después de varias flechas abajo; se detuvo para evitar un ciclo."
             if (!LogResult("RECORRIDO-DETENIDO", "", currentId, stopReason))
                 logWriteFailed := true
             break
+        }
+
+        if (seenScreenIds.Has(idKey)) {
+            repeatedMapCount += 1
+            if (!LogResult("ID-REPETIDO-OMITIDO", "", currentId, "Se avanza al siguiente poste"))
+                logWriteFailed := true
+            if (handledIds.Count >= csvEntries.Count) {
+                stopReason := "Se completaron todos los IDs del CSV."
+                break
+            }
+            MoveToNextPole()
+            continue
         }
         seenScreenIds[idKey] := true
 
@@ -115,19 +136,25 @@ RunProcess() {
             moveZeroCount += 1
             if (!LogResult("MOVE-0-OMITIDO", entry["Row"], currentId, "Se avanza al siguiente poste"))
                 logWriteFailed := true
-            if (handledIds.Count < csvEntries.Count)
-                MoveToNextPole()
+            if (handledIds.Count >= csvEntries.Count) {
+                stopReason := "Se completaron todos los IDs del CSV."
+                break
+            }
+            MoveToNextPole()
             continue
         }
 
-        kmlName := "MP " entry["Line"] ".kml"
+        kmlName := entry["Line"] ".kml"
         kmlPath := kmlFolder "\" kmlName
         if (!FileExist(kmlPath)) {
             missingKmlCount += 1
             if (!LogResult("KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath))
                 logWriteFailed := true
-            if (handledIds.Count < csvEntries.Count)
-                MoveToNextPole()
+            if (handledIds.Count >= csvEntries.Count) {
+                stopReason := "Se revisaron todos los IDs del CSV; quedó al menos un KML pendiente."
+                break
+            }
+            MoveToNextPole()
             continue
         }
 
@@ -137,9 +164,10 @@ RunProcess() {
         if (!LogResult("SECUENCIA-ENVIADA", entry["Row"], currentId, kmlPath))
             logWriteFailed := true
         ToolTip()
-
-        if (handledIds.Count < csvEntries.Count)
-            MoveToNextPole()
+        if (handledIds.Count >= csvEntries.Count) {
+            stopReason := "Se completaron todos los IDs del CSV."
+            break
+        }
     }
 
     Running := false
@@ -155,6 +183,7 @@ RunProcess() {
              . "IDs resueltos: " handledIds.Count "`n"
              . "Secuencias de clics enviadas: " sequenceCount "`n"
              . "Postes de pantalla no encontrados en CSV: " unmatchedMapCount "`n"
+             . "IDs repetidos omitidos: " repeatedMapCount "`n"
              . "Omitidos por Move=0: " moveZeroCount "`n"
              . "KML no encontrados: " missingKmlCount "`n"
              . "IDs vacíos omitidos: " missingIdCount "`n"
@@ -197,7 +226,7 @@ TestOnePole() {
         return
     }
 
-    SplitPath(FilePath, , &kmlFolder)
+    kmlFolder := A_MyDocuments
     csvData := LoadCsvEntries(csvContent)
     csvEntries := csvData["Entries"]
     if (csvEntries.Count = 0) {
@@ -231,7 +260,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := "MP " entry["Line"] ".kml"
+    kmlName := "MP" entry["Line"] ".kml"
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
@@ -323,7 +352,7 @@ ReadSelectedId(&errorMessage) {
     SendEvent("^c")
 
     if (!ClipWait(2)) {
-        errorMessage := "No se pudo copiar el ID desde (1731,529)."
+        errorMessage := "No se pudo copiar el ID desde (1490,549)."
         return ""
     }
 
@@ -341,29 +370,37 @@ MoveToNextPole() {
 }
 
 ExecuteMove(kmlPath) {
-    Click(160, 184) ; Selecciona el mapa donde se trabajará.
+    SplitPath(kmlPath, &kmlName)
+    Click(160, 182) ; Selecciona el poste en el mapa.
     Sleep(2000)
-    Click(327, 381) ; Abre la opción para agregar una ruta.
+    Click(315, 377) ; Abre la opción para agregar una ruta.
     Sleep(1000)
-    Click(1396, 608) ; Abre el menú Archivo.
+    Click(1385, 590) ; Abre el menú Archivo.
     Sleep(3000)
-    Click(1406, 634) ; Elige Abrir en el menú Archivo.
+    Click(1395, 630) ; Elige Abrir en el menú Archivo.
     Sleep(3000)
-    Click(1120, 666) ; Abre la ubicación Documentos en el selector de archivos.
+    Click(1105, 649) ; Abre la ubicación Documentos en el selector de archivos.
     Sleep(3000)
-    Click(1411, 840) ; Enfoca el campo Nombre del selector de archivos.
+    Click(1450, 883) ; Enfoca el campo Nombre del selector de archivos.
     Sleep(3000)
 
-    SendText(kmlPath)
+    SendText(kmlName) ; Escribe solo el nombre del KML en la carpeta Documentos.
     Sleep(3000)
     Send("{Enter}")
     Sleep(2000)
 
-    Click(327, 381) ; Vuelve a abrir la opción para agregar una ruta.
+    Click(1397, 625) ; Carga la ruta seleccionada.
     Sleep(2000)
-    Click(1406, 675) ; Carga la ruta KML seleccionada.
+
+    Click(566, 312) ; Mueve el poste con trazo.
     Sleep(2000)
-    Click(560, 302) ; Mueve el poste usando la ruta KML ya cargada.
+    Click(357, 979) ; Limpia el trazo.
+    Sleep(2000)
+    Click(302, 313) ; Activa el modo de selección.
+    Sleep(2000)
+    Click(70, 266) ; Selecciona el poste para avanzar.
+    Sleep(2000)
+    Send("{Down}") ; Pasa al siguiente poste.
     Sleep(2000)
 }
 
