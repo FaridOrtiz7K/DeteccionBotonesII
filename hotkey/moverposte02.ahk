@@ -62,6 +62,9 @@ RunProcess() {
 
     handledIds := Map()
     seenScreenIds := Map()
+    repeatedMapCount := 0
+    unchangedIdCount := 0
+    previousIdKey := ""
     unmatchedMapCount := 0
     moveZeroCount := 0
     missingKmlCount := 0
@@ -92,11 +95,25 @@ RunProcess() {
         }
 
         idKey := StrUpper(currentId)
-        if (seenScreenIds.Has(idKey)) {
-            stopReason := "La selección repitió el ID " currentId "; se detuvo para evitar un ciclo."
+        if (previousIdKey = idKey)
+            unchangedIdCount += 1
+        else
+            unchangedIdCount := 0
+        previousIdKey := idKey
+
+        if (unchangedIdCount >= 2) {
+            stopReason := "La selección no cambió después de varias flechas abajo; se detuvo para evitar un ciclo."
             if (!LogResult("RECORRIDO-DETENIDO", "", currentId, stopReason))
                 logWriteFailed := true
             break
+        }
+
+        if (seenScreenIds.Has(idKey)) {
+            repeatedMapCount += 1
+            if (!LogResult("ID-REPETIDO-OMITIDO", "", currentId, "Se avanza al siguiente poste"))
+                logWriteFailed := true
+            MoveToNextPole()
+            continue
         }
         seenScreenIds[idKey] := true
 
@@ -152,6 +169,7 @@ RunProcess() {
              . "IDs resueltos: " handledIds.Count "`n"
              . "Secuencias de clics enviadas: " sequenceCount "`n"
              . "Postes de pantalla no encontrados en CSV: " unmatchedMapCount "`n"
+             . "IDs repetidos omitidos: " repeatedMapCount "`n"
              . "Omitidos por Move=0: " moveZeroCount "`n"
              . "KML no encontrados: " missingKmlCount "`n"
              . "IDs vacíos omitidos: " missingIdCount "`n"
@@ -228,7 +246,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := "MP " entry["Line"] ".kml"
+    kmlName := entry["Line"] ".kml"
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
