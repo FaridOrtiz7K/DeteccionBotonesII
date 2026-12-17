@@ -9,7 +9,6 @@ global LogFile := A_ScriptDir "\moverPostes01.log"
 global Running := false
 global Paused := false
 global Cancelled := false
-global KmlCounter := 1
 
 F2:: {
     RunProcess()
@@ -95,7 +94,7 @@ RunProcess() {
             break
         }
 
-        idKey := StrUpper(currentId)
+        idKey := NormalizeId(currentId)
         if (previousIdKey = idKey)
             unchangedIdCount += 1
         else
@@ -145,7 +144,7 @@ RunProcess() {
             continue
         }
 
-        kmlName := "MP " KmlCounter ".kml"
+        kmlName := BuildKmlName(entry["Line"])
         kmlPath := kmlFolder "\" kmlName
         if (!FileExist(kmlPath)) {
             missingKmlCount += 1
@@ -161,7 +160,6 @@ RunProcess() {
 
         ToolTip("ID encontrado: " currentId " - Cargando " kmlName)
         ExecuteMove(kmlPath)
-        KmlCounter += 1
         sequenceCount += 1
         if (!LogResult("SECUENCIA-ENVIADA", entry["Row"], currentId, kmlPath))
             logWriteFailed := true
@@ -246,7 +244,7 @@ TestOnePole() {
         return
     }
 
-    idKey := StrUpper(currentId)
+    idKey := NormalizeId(currentId)
     if (!csvEntries.Has(idKey)) {
         LogResult("PRUEBA-ID-NO-EN-CSV", "", currentId, "No se realizó ningún movimiento")
         MsgBox("ID copiado: " currentId "`nNo se encontró en el CSV. No se movió ningún poste.",
@@ -262,7 +260,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := "MP " KmlCounter ".kml"
+    kmlName := BuildKmlName(entry["Line"])
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
@@ -332,7 +330,7 @@ LoadCsvEntries(csvContent) {
             continue
         }
 
-        idKey := StrUpper(id)
+        idKey := NormalizeId(id)
         if (entries.Has(idKey)) {
             duplicateIds += 1
             if (!LogResult("ID-DUPLICADO", rowNumber, id, "Se usará la primera fila coincidente"))
@@ -345,6 +343,21 @@ LoadCsvEntries(csvContent) {
 
     return Map("Entries", entries, "InvalidRows", invalidRows, "MissingIds", missingIds,
                "DuplicateIds", duplicateIds, "LogWriteFailed", logWriteFailed)
+}
+
+NormalizeId(id) {
+    id := Trim(id)
+    id := StrReplace(id, "`r")
+    id := StrReplace(id, "`n")
+    id := Trim(id, " `t" Chr(34))
+    return StrUpper(id)
+}
+
+BuildKmlName(lineValue) {
+    lineValue := Trim(lineValue)
+    if (InStr(lineValue, ".kml", false))
+        return lineValue
+    return "MP " lineValue ".kml"
 }
 
 ReadSelectedId(&errorMessage) {
