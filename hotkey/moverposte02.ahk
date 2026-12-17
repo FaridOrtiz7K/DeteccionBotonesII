@@ -144,7 +144,7 @@ RunProcess() {
             continue
         }
 
-        kmlName := entry["Line"] ".kml"
+        kmlName := "MP " entry["Line"] ".kml"
         kmlPath := kmlFolder "\" kmlName
         if (!FileExist(kmlPath)) {
             missingKmlCount += 1
@@ -260,7 +260,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := "MP" entry["Line"] ".kml"
+    kmlName := "MP " entry["Line"] ".kml"
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
@@ -352,7 +352,7 @@ ReadSelectedId(&errorMessage) {
     SendEvent("^c")
 
     if (!ClipWait(2)) {
-        errorMessage := "No se pudo copiar el ID desde (1490,549)."
+        errorMessage := "No se pudo copiar el ID desde (1612,544)."
         return ""
     }
 
@@ -381,9 +381,11 @@ ExecuteMove(kmlPath) {
     Sleep(3000)
     Click(1105, 649) ; Abre la ubicación Documentos en el selector de archivos.
     Sleep(3000)
-    Click(1450, 883) ; Enfoca el campo Nombre del selector de archivos.
+    Click(1411, 840) ; Enfoca el campo Nombre del selector de archivos.
     Sleep(3000)
 
+    Send("^a")
+    Sleep(200)
     SendText(kmlName) ; Escribe solo el nombre del KML en la carpeta Documentos.
     Sleep(3000)
     Send("{Enter}")
