@@ -438,12 +438,12 @@ ExecuteMove(kmlName) {
     PauseAwareSend("^a")
     PauseAwareSleep(300)
     PauseAwareSendTextCharacterByCharacter(kmlName, 75)
-    PauseAwareSleep(1000)
-
-    PauseAwareSend("{Enter}")
     PauseAwareSleep(2000)
 
-    PauseAwareClick(1397, 625) ; Carga la ruta seleccionada.
+    PauseAwareSend("{Enter}")
+    PauseAwareSleep(3000)
+
+    PauseAwareClick(1395, 664) ; Carga la ruta seleccionada.
     PauseAwareSleep(2000)
 
     PauseAwareClick(566, 312) ; Mueve el poste con trazo.
