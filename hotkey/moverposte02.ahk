@@ -260,7 +260,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := entry["Line"] ".kml"
+    kmlName := "MP" entry["Line"] ".kml"
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
@@ -347,7 +347,7 @@ LoadCsvEntries(csvContent) {
 
 ReadSelectedId(&errorMessage) {
     A_Clipboard := ""
-    Click(1490, 549, "Left", 3) ; Selecciona el ID con tres clics antes de copiarlo.
+    Click(1612, 544, "Left", 3) ; Selecciona el ID con tres clics antes de copiarlo.
     Sleep(500)
     SendEvent("^c")
 
@@ -371,17 +371,17 @@ MoveToNextPole() {
 
 ExecuteMove(kmlPath) {
     SplitPath(kmlPath, &kmlName)
-    Click(170, 189) ; Selecciona el poste en el mapa.
+    Click(160, 182) ; Selecciona el poste en el mapa.
     Sleep(2000)
-    Click(317, 345) ; Abre la opción para agregar una ruta.
+    Click(315, 377) ; Abre la opción para agregar una ruta.
     Sleep(1000)
-    Click(1387, 557) ; Abre el menú Archivo.
+    Click(1385, 590) ; Abre el menú Archivo.
     Sleep(3000)
-    Click(1396, 595) ; Elige Abrir en el menú Archivo.
+    Click(1395, 630) ; Elige Abrir en el menú Archivo.
     Sleep(3000)
-    Click(1112, 617) ; Abre la ubicación Documentos en el selector de archivos.
+    Click(1105, 649) ; Abre la ubicación Documentos en el selector de archivos.
     Sleep(3000)
-    Click(1600, 788) ; Enfoca el campo Nombre del selector de archivos.
+    Click(1450, 883) ; Enfoca el campo Nombre del selector de archivos.
     Sleep(3000)
 
     SendText(kmlName) ; Escribe solo el nombre del KML en la carpeta Documentos.
@@ -389,9 +389,12 @@ ExecuteMove(kmlPath) {
     Send("{Enter}")
     Sleep(2000)
 
-    Click(566, 312) ; Mueve el poste con trazo.
+    Click(1397, 625) ; Carga la ruta seleccionada.
     Sleep(2000)
-    Click(357, 979) ; Limpia el trazo.
+
+    Click(556, 304) ; Mueve el poste con trazo.
+    Sleep(2000)
+    Click(345, 966) ; Limpia el trazo.
     Sleep(2000)
     Click(302, 313) ; Activa el modo de selección.
     Sleep(2000)
