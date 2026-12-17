@@ -433,10 +433,10 @@ ExecuteMove(kmlName) {
     PauseAwareSleep(4000)
     PauseAwareClick(1110, 645, 2) ; Abre la ubicación Documentos en el selector de archivos.
     PauseAwareSleep(4000)
-    PauseAwareClick(1450, 883, 2) ; Doble clic en el campo Nombre.
-    PauseAwareSleep(3000)
-    PauseAwareSend("^a")
+    PauseAwareClick(1600, 788) ; Ubica el campo de nombre de archivo.
     PauseAwareSleep(1000)
+    PauseAwareSend("^a")
+    PauseAwareSleep(300)
     PauseAwareSendTextCharacterByCharacter(kmlName, 75)
     PauseAwareSleep(1000)
 
