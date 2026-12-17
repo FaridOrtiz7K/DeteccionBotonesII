@@ -374,6 +374,16 @@ PauseAwareSendText(text) {
     SendText(text)
 }
 
+PauseAwareSendTextCharacterByCharacter(text, delayPerCharacter := 75) {
+    textLength := StrLen(text)
+    Loop textLength {
+        WaitWhilePaused()
+        Send(SubStr(text, A_Index, 1))
+        if (A_Index < textLength)
+            PauseAwareSleep(delayPerCharacter)
+    }
+}
+
 PauseAwarePaste(text) {
     WaitWhilePaused()
     previousClipboard := ClipboardAll()
@@ -420,14 +430,14 @@ ExecuteMove(kmlName) {
     PauseAwareClick(1385, 590) ; Abre el menú Archivo.
     PauseAwareSleep(3000)
     PauseAwareClick(1395, 630) ; Elige Abrir en el menú Archivo.
-    PauseAwareSleep(3000)
-    PauseAwareClick(1105, 649) ; Abre la ubicación Documentos en el selector de archivos.
-    PauseAwareSleep(3000)
+    PauseAwareSleep(4000)
+    PauseAwareClick(1110, 645, 2) ; Abre la ubicación Documentos en el selector de archivos.
+    PauseAwareSleep(4000)
     PauseAwareClick(1450, 883, 2) ; Doble clic en el campo Nombre.
-    PauseAwareSleep(1000)
+    PauseAwareSleep(3000)
     PauseAwareSend("^a")
-    PauseAwareSleep(300)
-    PauseAwareSendText(kmlName)
+    PauseAwareSleep(1000)
+    PauseAwareSendTextCharacterByCharacter(kmlName, 75)
     PauseAwareSleep(1000)
 
     PauseAwareSend("{Enter}")
