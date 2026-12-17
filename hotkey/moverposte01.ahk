@@ -144,7 +144,7 @@ RunProcess() {
             continue
         }
 
-        kmlName := entry["Line"] ".kml"
+        kmlName := "MP " entry["Line"] ".kml"
         kmlPath := kmlFolder "\" kmlName
         if (!FileExist(kmlPath)) {
             missingKmlCount += 1
@@ -260,7 +260,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := "MP" entry["Line"] ".kml"
+    kmlName := "MP " entry["Line"] ".kml"
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
@@ -384,7 +384,13 @@ ExecuteMove(kmlPath) {
     Click(1450, 883) ; Enfoca el campo Nombre del selector de archivos.
     Sleep(3000)
 
-    SendText(kmlName) ; Escribe solo el nombre del KML en la carpeta Documentos.
+    Click(1450, 883, "Left", 2) ; Da doble clic y selecciona el campo del nombre.
+    Sleep(500)
+    Send("^a")
+    Sleep(300)
+    A_Clipboard := kmlName
+    Send("^v") ; Pega exactamente el nombre del KML en el selector.
+    Sleep(500)
     Sleep(3000)
     Send("{Enter}")
     Sleep(2000)
