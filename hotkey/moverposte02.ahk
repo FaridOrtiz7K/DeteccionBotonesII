@@ -47,7 +47,7 @@ RunProcess() {
         return
     }
 
-    SplitPath(FilePath, , &kmlFolder)
+    kmlFolder := A_MyDocuments
     csvData := LoadCsvEntries(csvContent)
     csvEntries := csvData["Entries"]
     invalidRowCount := csvData["InvalidRows"]
@@ -226,7 +226,7 @@ TestOnePole() {
         return
     }
 
-    SplitPath(FilePath, , &kmlFolder)
+    kmlFolder := A_MyDocuments
     csvData := LoadCsvEntries(csvContent)
     csvEntries := csvData["Entries"]
     if (csvEntries.Count = 0) {
