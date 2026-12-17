@@ -141,23 +141,14 @@ RunProcess() {
         }
 
         kmlName := BuildKmlName(entry["Line"])
-        kmlPath := kmlFolder "\" kmlName
-        if (!FileExist(kmlPath)) {
-            missingKmlCount += 1
-            if (!LogResult("KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath))
-                logWriteFailed := true
-            MoveToNextPole()
-            continue
-        }
-
         ToolTip("ID encontrado: " currentId " - Cargando " kmlName)
-        ExecuteMove(kmlPath)
+        ExecuteMove(kmlName)
         sequenceCount += 1
         if (Mod(sequenceCount, 10) = 0) {
             PauseAwareSend("^s")
             PauseAwareSleep(6000)
         }
-        if (!LogResult("SECUENCIA-ENVIADA", entry["Row"], currentId, kmlPath))
+        if (!LogResult("SECUENCIA-ENVIADA", entry["Row"], currentId, kmlName))
             logWriteFailed := true
         ToolTip()
     }
@@ -421,8 +412,7 @@ MoveToNextPole() {
     PauseAwareSleep(800)
 }
 
-ExecuteMove(kmlPath) {
-    SplitPath(kmlPath, &kmlName)
+ExecuteMove(kmlName) {
     PauseAwareClick(160, 182) ; Selecciona el poste en el mapa.
     PauseAwareSleep(2000)
     PauseAwareClick(315, 377) ; Abre la opción para agregar una ruta.
