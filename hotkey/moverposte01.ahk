@@ -381,19 +381,10 @@ ExecuteMove(kmlPath) {
     Sleep(3000)
     Click(1105, 649) ; Abre la ubicación Documentos en el selector de archivos.
     Sleep(3000)
-    Click(1450, 883, "Left", 2) ; Doble clic en el campo Nombre y selecciona su contenido.
+    Click(1450, 883) ; Enfoca el campo Nombre del selector de archivos.
     Sleep(3000)
 
-    Send("^a")
-    Sleep(300)
-    savedClipboard := ClipboardAll()
-    A_Clipboard := kmlName
-    if (ClipWait(1))
-        Send("^v")
-    else
-        SendText(kmlName)
-    Sleep(500)
-    A_Clipboard := savedClipboard
+    SendText(kmlName) ; Escribe solo el nombre del KML en la carpeta Documentos.
     Sleep(3000)
     Send("{Enter}")
     Sleep(2000)
