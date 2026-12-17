@@ -114,10 +114,6 @@ RunProcess() {
             repeatedMapCount += 1
             if (!LogResult("ID-REPETIDO-OMITIDO", "", currentId, "Se avanza al siguiente poste"))
                 logWriteFailed := true
-            if (handledIds.Count >= csvEntries.Count) {
-                stopReason := "Se completaron todos los IDs del CSV."
-                break
-            }
             MoveToNextPole()
             continue
         }
@@ -140,10 +136,6 @@ RunProcess() {
             moveZeroCount += 1
             if (!LogResult("MOVE-0-OMITIDO", entry["Row"], currentId, "Se avanza al siguiente poste"))
                 logWriteFailed := true
-            if (handledIds.Count >= csvEntries.Count) {
-                stopReason := "Se completaron todos los IDs del CSV."
-                break
-            }
             MoveToNextPole()
             continue
         }
@@ -154,10 +146,6 @@ RunProcess() {
             missingKmlCount += 1
             if (!LogResult("KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath))
                 logWriteFailed := true
-            if (handledIds.Count >= csvEntries.Count) {
-                stopReason := "Se revisaron todos los IDs del CSV; quedó al menos un KML pendiente."
-                break
-            }
             MoveToNextPole()
             continue
         }
@@ -172,10 +160,6 @@ RunProcess() {
         if (!LogResult("SECUENCIA-ENVIADA", entry["Row"], currentId, kmlPath))
             logWriteFailed := true
         ToolTip()
-        if (handledIds.Count >= csvEntries.Count) {
-            stopReason := "Se completaron todos los IDs del CSV."
-            break
-        }
     }
 
     Running := false
