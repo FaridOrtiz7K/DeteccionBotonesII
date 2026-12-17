@@ -9,6 +9,7 @@ global LogFile := A_ScriptDir "\moverPostes01.log"
 global Running := false
 global Paused := false
 global Cancelled := false
+global KmlCounter := 1
 
 F2:: {
     RunProcess()
@@ -144,7 +145,7 @@ RunProcess() {
             continue
         }
 
-        kmlName := "MP " entry["Line"] ".kml"
+        kmlName := "MP " KmlCounter ".kml"
         kmlPath := kmlFolder "\" kmlName
         if (!FileExist(kmlPath)) {
             missingKmlCount += 1
@@ -160,6 +161,7 @@ RunProcess() {
 
         ToolTip("ID encontrado: " currentId " - Cargando " kmlName)
         ExecuteMove(kmlPath)
+        KmlCounter += 1
         sequenceCount += 1
         if (!LogResult("SECUENCIA-ENVIADA", entry["Row"], currentId, kmlPath))
             logWriteFailed := true
@@ -260,7 +262,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := "MP " entry["Line"] ".kml"
+    kmlName := "MP " KmlCounter ".kml"
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
