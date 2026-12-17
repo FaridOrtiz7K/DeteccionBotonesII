@@ -2,7 +2,7 @@
 #SingleInstance Force
 
 CoordMode("Mouse", "Screen")
-SendMode("Input")
+SendMode("Event")
 
 global FilePath := ""
 global LogFile := A_ScriptDir "\moverPostes01.log"
@@ -143,7 +143,7 @@ RunProcess() {
             continue
         }
 
-        kmlName := entry["Line"] ".kml"
+        kmlName := "MP " entry["Line"] ".kml"
         kmlPath := kmlFolder "\" kmlName
         if (!FileExist(kmlPath)) {
             missingKmlCount += 1
@@ -263,7 +263,7 @@ TestOnePole() {
         return
     }
 
-    kmlName := "MP" entry["Line"] ".kml"
+    kmlName := "MP " entry["Line"] ".kml"
     kmlPath := kmlFolder "\" kmlName
     if (!FileExist(kmlPath)) {
         LogResult("PRUEBA-KML-NO-ENCONTRADO", entry["Row"], currentId, kmlPath)
@@ -434,9 +434,10 @@ ExecuteMove(kmlPath) {
     PauseAwareClick(1105, 649) ; Abre la ubicación Documentos en el selector de archivos.
     PauseAwareSleep(3000)
     PauseAwareClick(1450, 883, 2) ; Doble clic en el campo Nombre.
-    PauseAwareSleep(500)
+    PauseAwareSleep(1000)
     PauseAwareSend("^a")
-    PauseAwarePaste(kmlName)
+    PauseAwareSleep(300)
+    PauseAwareSendText(kmlName)
     PauseAwareSleep(1000)
 
     PauseAwareSend("{Enter}")
